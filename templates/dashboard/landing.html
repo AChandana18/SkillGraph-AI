@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}SkillGraph AI — Career Guidance Platform{% endblock %}
+{% block content %}
+<section class="hero-section text-white text-center py-5">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="bi bi-diagram-3-fill"></i> SkillGraph AI
+        </h1>
+        <p class="lead mb-4">
+            A Dynamic Skill Gap Analysis and Career Roadmap Generation System for Engineering Students
+        </p>
+        <p class="mb-5 opacity-75">
+            Upload your resume, discover your ideal career path, analyze skill gaps, and track your learning journey.
+        </p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4">Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4">Login</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">How It Works</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i class="bi bi-file-earmark-arrow-up fs-3"></i>
+                    </div>
+                    <h5>Upload Resume</h5>
+                    <p class="text-muted">Upload PDF or DOCX resume for automatic skill extraction.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3">
+                        <i class="bi bi-briefcase fs-3"></i>
+                    </div>
+                    <h5>Career Matching</h5>
+                    <p class="text-muted">Get top 3 career recommendations based on your skills.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3">
+                        <i class="bi bi-signpost-split fs-3"></i>
+                    </div>
+                    <h5>Learning Roadmap</h5>
+                    <p class="text-muted">Personalized roadmap with progress tracking and gap analysis.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

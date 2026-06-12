@@ -1,0 +1,621 @@
+{% extends 'base.html' %}
+{% block title %}Learning Tracker — {{ career.role_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Tracker page custom styles ── */
+  .tracker-header {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    border-radius: 16px;
+    color: #fff;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .tracker-header h2 { font-size: 1.7rem; font-weight: 700; margin: 0; }
+  .tracker-header p  { margin: 0.25rem 0 0; opacity: .85; font-size: .95rem; }
+
+  /* Summary stat cards */
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+  }
+  .stat-card .stat-value { font-size: 1.9rem; font-weight: 700; }
+  .stat-card .stat-label { font-size: .78rem; text-transform: uppercase; letter-spacing:.06em; color:#6c757d; }
+
+  /* Accordion stage cards */
+  .stage-accordion .accordion-item {
+    border: 1px solid #e3e6f0;
+    border-radius: 12px !important;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .stage-accordion .accordion-button {
+    background: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 1rem 1.5rem;
+  }
+  .stage-accordion .accordion-button:not(.collapsed) {
+    background: #f0f4ff;
+    color: #224abe;
+    box-shadow: none;
+  }
+  .stage-accordion .accordion-button::after { margin-left: auto; }
+
+  /* Learning Hub inner sections */
+  .learning-hub { background: #f8f9fc; border-radius: 10px; padding: 1.5rem; }
+  .hub-section { margin-bottom: 1.5rem; }
+  .hub-section h6 {
+    font-weight: 700;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: #4e73df;
+    margin-bottom: .75rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .hub-section h6 i { font-size: 1rem; }
+
+  /* Topic checkbox list */
+  .topic-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem .5rem;
+    border-radius: 8px;
+    transition: background .15s;
+    cursor: pointer;
+  }
+  .topic-item:hover { background: #e9ecef; }
+  .topic-item input[type="checkbox"] {
+    width: 1.15rem; height: 1.15rem;
+    cursor: pointer;
+    accent-color: #1cc88a;
+  }
+  .topic-item label {
+    cursor: pointer;
+    font-size: .95rem;
+    margin: 0;
+    flex: 1;
+  }
+  .topic-item.done label { text-decoration: line-through; color: #6c757d; }
+
+  /* Skill progress bar */
+  .skill-progress-bar {
+    height: 18px;
+    border-radius: 20px;
+    background: #e3e6f0;
+    overflow: hidden;
+  }
+  .skill-progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1cc88a, #17a673);
+    border-radius: 20px;
+    transition: width .4s ease;
+  }
+
+  /* Resource action buttons */
+  .hub-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .45rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all .2s;
+  }
+  .hub-action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+
+  .resource-name {
+    font-size: .95rem;
+    font-weight: 600;
+    color: #3a3b45;
+    margin-bottom: .5rem;
+  }
+  .project-description {
+    font-size: .88rem;
+    color: #6c757d;
+    margin-bottom: .75rem;
+    line-height: 1.5;
+  }
+
+  /* Resource pill links */
+  .resource-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: #fff;
+    border: 1px solid #d1d3e2;
+    border-radius: 20px;
+    padding: .3rem .85rem;
+    font-size: .85rem;
+    text-decoration: none;
+    color: #5a5c69;
+    transition: all .2s;
+    margin: .2rem .2rem .2rem 0;
+  }
+  .resource-link:hover {
+    background: #4e73df;
+    color: #fff;
+    border-color: #4e73df;
+  }
+
+  /* Status badge colours */
+  .badge-not-started  { background: #858796; }
+  .badge-in-progress  { background: #f6c23e; color: #000; }
+  .badge-completed    { background: #1cc88a; }
+
+  /* Congratulations banner */
+  .congrats-banner {
+    background: linear-gradient(135deg, #1cc88a, #17a673);
+    color: #fff;
+    border-radius: 14px;
+    padding: 2.5rem;
+    text-align: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if summary %}
+
+  {% if summary.all_completed %}
+  <!-- ── Full roadmap completion banner ── -->
+  <div class="congrats-banner mb-4 shadow">
+    <div style="font-size:3.5rem">🏆</div>
+    <h2 class="fw-bold mt-2">Congratulations!</h2>
+    <p class="fs-5 mb-2">You have successfully completed your career roadmap for <strong>{{ career.role_name }}</strong>.</p>
+    <div class="fs-4 fw-bold">Progress: 100%</div>
+    <div class="font-monospace mt-1" style="font-size:1.1rem; letter-spacing:.05em;">
+      ██████████ 100%
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Page header ── -->
+  <div class="tracker-header shadow">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h2><i class="bi bi-graph-up-arrow me-2"></i>Learning Tracker</h2>
+        <p>{{ career.role_name }} &mdash; Track your skills and master each topic step by step.</p>
+      </div>
+      <a href="{% url 'dashboard:dashboard' %}" class="btn btn-light btn-sm px-3">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Summary stat row ── -->
+  <div class="row g-3 mb-4" id="tracker-summary-stats">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-value text-success" id="stat-completed">{{ summary.completed_count }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-value text-danger" id="stat-remaining">{{ summary.remaining_skills|length }}</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-value text-primary" id="stat-overall-pct">{{ summary.completion_percentage }}%</div>
+        <div class="stat-label">Overall Progress</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-value text-warning" style="font-size:1.3rem;">
+          {{ summary.next_skill|default:"—" }}
+        </div>
+        <div class="stat-label">Next Skill</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Overall progress bar ── -->
+  <div class="card border-0 shadow-sm mb-4" id="overall-progress-card">
+    <div class="card-body p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-semibold small text-muted text-uppercase">Overall Roadmap Progress</span>
+        <span class="fw-bold text-primary" id="overall-pct-label">{{ summary.completion_percentage }}%</span>
+      </div>
+      <div class="skill-progress-bar">
+        <div class="fill" id="overall-progress-fill" style="width:{{ summary.completion_percentage }}%"></div>
+      </div>
+      <div class="font-monospace text-muted mt-1" style="font-size:.8rem;" id="overall-progress-text">{{ summary.text_progress_bar }}</div>
+    </div>
+  </div>
+
+  <!-- ── Accordion stage cards ── -->
+  <div class="accordion stage-accordion" id="stageAccordion">
+    {% for item in summary.progress_items %}
+    <div class="accordion-item" id="stage-card-{{ item.pk }}">
+
+      <!-- Accordion Header -->
+      <h2 class="accordion-header" id="heading-{{ item.pk }}">
+        <button class="accordion-button {% if item.status != 'in_progress' %}collapsed{% endif %}"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-{{ item.pk }}"
+                aria-expanded="{% if item.status == 'in_progress' %}true{% else %}false{% endif %}"
+                aria-controls="collapse-{{ item.pk }}">
+
+          <div class="d-flex align-items-center flex-wrap gap-2 w-100 pe-3">
+            <!-- Stage number badge -->
+            <span class="badge bg-secondary rounded-pill" style="font-size:.75rem;">
+              Stage {{ item.roadmap_stage.stage_number }}
+            </span>
+
+            <!-- Skill name -->
+            <span class="fw-bold fs-6">{{ item.roadmap_stage.skill }}</span>
+
+            <!-- Status badge -->
+            <span class="badge stage-status-badge
+              {% if item.status == 'completed' %}badge-completed
+              {% elif item.status == 'in_progress' %}badge-in-progress
+              {% else %}badge-not-started{% endif %} ms-auto"
+              id="status-badge-{{ item.pk }}">
+              {{ item.get_status_display }}
+            </span>
+
+            <!-- Topic progress for in-progress skills -->
+            <span class="text-muted small ms-2 stage-topic-summary {% if item.status != 'in_progress' or item.topics_total == 0 %}d-none{% endif %}"
+                  id="topic-summary-{{ item.pk }}">
+              {{ item.topics_done }}/{{ item.topics_total }} topics &bull; {{ item.topic_percentage }}%
+            </span>
+          </div>
+        </button>
+      </h2>
+
+      <!-- Accordion Body -->
+      <div id="collapse-{{ item.pk }}"
+           class="accordion-collapse collapse {% if item.status == 'in_progress' %}show{% endif %}"
+           aria-labelledby="heading-{{ item.pk }}"
+           data-bs-parent="">
+
+        <div class="accordion-body p-0">
+
+          <!-- Status Update Form (always visible at top of body) -->
+          <div class="px-4 pt-3 pb-2 border-bottom d-flex align-items-center gap-2 flex-wrap">
+            <form method="post" action="{% url 'tracker:update' item.pk %}" class="d-flex gap-2 align-items-center flex-wrap">
+              {% csrf_token %}
+              <label class="form-label mb-0 small text-muted">Change Status:</label>
+              <select name="status" class="form-select form-select-sm" style="width:auto;">
+                <option value="not_started" {% if item.status == 'not_started' %}selected{% endif %}>Not Started</option>
+                <option value="in_progress"  {% if item.status == 'in_progress'  %}selected{% endif %}>In Progress</option>
+                <option value="completed"    {% if item.status == 'completed'    %}selected{% endif %}>Completed</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary px-3">
+                <i class="bi bi-arrow-clockwise me-1"></i>Update
+              </button>
+            </form>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <!-- LEARNING HUB — shown when not completed                    -->
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          {% if item.status != 'completed' %}
+          <div class="px-4 pt-3 pb-4">
+            <div class="learning-hub">
+
+              <!-- Hub title -->
+              <h5 class="fw-bold mb-3">
+                <i class="bi bi-mortarboard-fill text-primary me-2"></i>
+                {{ item.roadmap_stage.skill }} Learning Hub
+              </h5>
+
+              <!-- ── Learning Resources ── -->
+              {% if item.learning_resource %}
+              <div class="row g-3 mb-3">
+
+                <div class="col-md-6">
+                  <div class="hub-section">
+                    <h6><i class="bi bi-book-fill"></i> Course</h6>
+                    <div class="resource-name">{{ item.learning_resource.course_name }}</div>
+                    {% if item.learning_resource.course_link %}
+                    <a href="{{ item.learning_resource.course_link }}" target="_blank" rel="noopener noreferrer"
+                       class="hub-action-btn btn btn-primary btn-sm">
+                      <i class="bi bi-mortarboard"></i> Start Course
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">Course link not available yet.</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="hub-section">
+                    <h6><i class="bi bi-youtube"></i> YouTube Tutorial</h6>
+                    {% if item.learning_resource.youtube_link %}
+                    <a href="{{ item.learning_resource.youtube_link }}" target="_blank" rel="noopener noreferrer"
+                       class="resource-link text-danger">
+                      <i class="bi bi-play-circle-fill"></i> {{ item.roadmap_stage.skill }} Full Course
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">No YouTube link seeded yet.</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="hub-section">
+                    <h6><i class="bi bi-laptop-fill"></i> Practice Platform</h6>
+                    <div class="resource-name">{{ item.learning_resource.practice_platform }}</div>
+                    {% if item.learning_resource.practice_link %}
+                    <a href="{{ item.learning_resource.practice_link }}" target="_blank" rel="noopener noreferrer"
+                       class="hub-action-btn btn btn-success btn-sm">
+                      <i class="bi bi-code-slash"></i> Practice Now
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">Practice link not available yet.</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="hub-section">
+                    <h6><i class="bi bi-rocket-takeoff-fill"></i> Mini Project</h6>
+                    <div class="resource-name">{{ item.learning_resource.project_name }}</div>
+                    {% if item.learning_resource.project_description %}
+                    <p class="project-description">{{ item.learning_resource.project_description }}</p>
+                    {% endif %}
+                    {% if item.learning_resource.project_link %}
+                    <a href="{{ item.learning_resource.project_link }}" target="_blank" rel="noopener noreferrer"
+                       class="hub-action-btn btn btn-warning btn-sm text-dark">
+                      <i class="bi bi-lightning-charge-fill"></i> View Project
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">Project link not available yet.</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="hub-section mb-0">
+                    <h6><i class="bi bi-hourglass-split"></i> Estimated Duration</h6>
+                    <span class="badge bg-info text-dark fs-6 px-3 py-2">
+                      {{ item.learning_resource.estimated_duration }}
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+              <hr class="my-3">
+              {% endif %}
+
+              <!-- ── Topics Checklist (in progress only) ── -->
+              {% if item.status == 'in_progress' %}
+              {% if item.topics_list %}
+              <div class="hub-section" id="topics-section-{{ item.pk }}">
+                <h6><i class="bi bi-list-check"></i> Topics to Learn</h6>
+
+                <!-- Skill progress summary -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small text-muted">
+                    Completed Topics:
+                    <strong class="text-dark" id="topics-count-{{ item.pk }}">{{ item.topics_done }}/{{ item.topics_total }}</strong>
+                  </span>
+                  <span class="fw-bold text-primary" id="topics-pct-{{ item.pk }}">{{ item.topic_percentage }}%</span>
+                </div>
+
+                <!-- Skill progress bar -->
+                <div class="skill-progress-bar mb-1">
+                  <div class="fill" id="topics-bar-fill-{{ item.pk }}" style="width:{{ item.topic_percentage }}%"></div>
+                </div>
+                <div class="font-monospace text-muted mb-3" style="font-size:.78rem;" id="topics-bar-text-{{ item.pk }}">
+                  {{ item.skill_progress_bar }}
+                </div>
+
+                <!-- AJAX topic checklist -->
+                <div class="row g-0" id="topics-list-{{ item.pk }}"
+                     data-toggle-url="{% url 'tracker:toggle_topic' item.pk %}">
+                  {% for t in item.topics_list %}
+                  <div class="col-md-6">
+                    <div class="topic-item {% if t.is_completed %}done{% endif %}" id="topic-row-{{ t.topic.pk }}">
+                      <input type="checkbox"
+                             value="{{ t.topic.pk }}"
+                             id="topic-{{ t.topic.pk }}"
+                             data-progress-pk="{{ item.pk }}"
+                             data-topic-id="{{ t.topic.pk }}"
+                             class="topic-checkbox"
+                             {% if t.is_completed %}checked{% endif %}>
+                      <label for="topic-{{ t.topic.pk }}">{{ t.topic.topic_name }}</label>
+                      <i class="bi bi-check-circle-fill text-success topic-check-icon {% if not t.is_completed %}d-none{% endif %}"
+                         id="topic-icon-{{ t.topic.pk }}"></i>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+
+                <!-- Completion banner (shown via AJAX when all topics done) -->
+                <div class="alert alert-success d-flex align-items-center gap-3 mt-3 mb-0 py-2 d-none"
+                     id="skill-congrats-{{ item.pk }}">
+                  <i class="bi bi-check-circle-fill fs-4"></i>
+                  <div id="skill-congrats-text-{{ item.pk }}"></div>
+                </div>
+              </div>
+              {% else %}
+              <div class="alert alert-info py-2 px-3 small mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                No topics seeded for <strong>{{ item.roadmap_stage.skill }}</strong> yet.
+                Use the dropdown above to mark this skill as Completed directly.
+              </div>
+              {% endif %}
+              {% else %}
+              <!-- Not started hint -->
+              <div class="alert alert-secondary d-flex align-items-center gap-2 mb-0 py-2">
+                <i class="bi bi-play-circle fs-4 text-primary"></i>
+                <div class="small">
+                  Select <strong>In Progress</strong> above and click <strong>Update</strong>
+                  to unlock the topics checklist for <strong>{{ item.roadmap_stage.skill }}</strong>.
+                </div>
+              </div>
+              {% endif %}
+
+            </div><!-- /.learning-hub -->
+          </div><!-- /.px-4 -->
+
+          {% elif item.status == 'completed' %}
+          <!-- Completion confirmation -->
+          <div class="px-4 py-3">
+            <div class="alert alert-success d-flex align-items-center gap-3 mb-0 py-2">
+              <i class="bi bi-check-circle-fill fs-4"></i>
+              <div>
+                <strong>Congratulations!</strong> You have completed
+                <strong>{{ item.roadmap_stage.skill }}</strong>.
+                {% if item.topics_total > 0 %}
+                All {{ item.topics_total }} topics are done.
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% endif %}
+
+        </div><!-- /.accordion-body -->
+      </div><!-- /.accordion-collapse -->
+    </div><!-- /.accordion-item -->
+    {% endfor %}
+  </div><!-- /.stage-accordion -->
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const csrfToken = '{{ csrf_token }}';
+
+  function getStatusBadgeClass(status) {
+    if (status === 'completed') return 'badge badge-completed ms-auto stage-status-badge';
+    if (status === 'in_progress') return 'badge badge-in-progress ms-auto stage-status-badge';
+    return 'badge badge-not-started ms-auto stage-status-badge';
+  }
+
+  function showToast(message, type) {
+    const container = document.getElementById('message-container') || document.querySelector('main');
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-' + (type || 'success') + ' alert-dismissible fade show shadow-sm';
+    alert.setAttribute('role', 'alert');
+    alert.innerHTML =
+      '<i class="bi bi-check-circle-fill me-2"></i>' + message +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+    if (document.getElementById('message-container')) {
+      document.getElementById('message-container').appendChild(alert);
+    } else {
+      container.insertBefore(alert, container.firstChild);
+    }
+    setTimeout(function () {
+      bootstrap.Alert.getOrCreateInstance(alert).close();
+    }, 6000);
+  }
+
+  function updateOverallProgress(data) {
+    const pct = data.completion_percentage;
+    const fill = document.getElementById('overall-progress-fill');
+    const pctLabel = document.getElementById('overall-pct-label');
+    const pctStat = document.getElementById('stat-overall-pct');
+    const textBar = document.getElementById('overall-progress-text');
+    const completedStat = document.getElementById('stat-completed');
+    const remainingStat = document.getElementById('stat-remaining');
+
+    if (fill) fill.style.width = pct + '%';
+    if (pctLabel) pctLabel.textContent = pct + '%';
+    if (pctStat) pctStat.textContent = pct + '%';
+    if (textBar) textBar.textContent = data.text_progress_bar;
+    if (completedStat) completedStat.textContent = data.completed_count;
+    if (remainingStat) remainingStat.textContent = data.remaining_count;
+  }
+
+  function updateSkillProgress(progressPk, data) {
+    const countEl = document.getElementById('topics-count-' + progressPk);
+    const pctEl = document.getElementById('topics-pct-' + progressPk);
+    const barFill = document.getElementById('topics-bar-fill-' + progressPk);
+    const barText = document.getElementById('topics-bar-text-' + progressPk);
+    const summaryEl = document.getElementById('topic-summary-' + progressPk);
+    const badgeEl = document.getElementById('status-badge-' + progressPk);
+
+    if (countEl) countEl.textContent = data.topics_done + '/' + data.topics_total;
+    if (pctEl) pctEl.textContent = data.topic_percentage + '%';
+    if (barFill) barFill.style.width = data.topic_percentage + '%';
+    if (barText) barText.textContent = data.skill_progress_bar;
+
+    if (summaryEl) {
+      if (data.topics_total > 0 && data.status === 'in_progress') {
+        summaryEl.classList.remove('d-none');
+        summaryEl.textContent = data.topics_done + '/' + data.topics_total + ' topics • ' + data.topic_percentage + '%';
+      } else if (data.status === 'completed') {
+        summaryEl.classList.add('d-none');
+      }
+    }
+
+    if (badgeEl) {
+      badgeEl.className = getStatusBadgeClass(data.status);
+      badgeEl.textContent = data.status_display;
+    }
+
+    if (data.congrats_message) {
+      const congratsEl = document.getElementById('skill-congrats-' + progressPk);
+      const congratsText = document.getElementById('skill-congrats-text-' + progressPk);
+      if (congratsEl && congratsText) {
+        congratsText.innerHTML = '<strong>Congratulations!</strong> ' + data.congrats_message.replace(/^Congratulations! /, '');
+        congratsEl.classList.remove('d-none');
+      }
+      showToast(data.congrats_message, 'success');
+    }
+  }
+
+  document.querySelectorAll('.topic-checkbox').forEach(function (checkbox) {
+    checkbox.addEventListener('change', function () {
+      const progressPk = this.dataset.progressPk;
+      const topicId = this.dataset.topicId;
+      const isChecked = this.checked;
+      const listEl = document.getElementById('topics-list-' + progressPk);
+      const toggleUrl = listEl ? listEl.dataset.toggleUrl : null;
+
+      if (!toggleUrl) return;
+
+      const rowEl = document.getElementById('topic-row-' + topicId);
+      const iconEl = document.getElementById('topic-icon-' + topicId);
+
+      if (rowEl) rowEl.classList.toggle('done', isChecked);
+      if (iconEl) iconEl.classList.toggle('d-none', !isChecked);
+
+      const formData = new FormData();
+      formData.append('topic_id', topicId);
+      formData.append('checked', isChecked ? 'true' : 'false');
+      formData.append('csrfmiddlewaretoken', csrfToken);
+
+      fetch(toggleUrl, {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (!data.success) {
+            checkbox.checked = !isChecked;
+            if (rowEl) rowEl.classList.toggle('done', checkbox.checked);
+            if (iconEl) iconEl.classList.toggle('d-none', !checkbox.checked);
+            showToast(data.error || 'Failed to update topic.', 'danger');
+            return;
+          }
+          updateSkillProgress(progressPk, data);
+          updateOverallProgress(data);
+        })
+        .catch(function () {
+          checkbox.checked = !isChecked;
+          if (rowEl) rowEl.classList.toggle('done', checkbox.checked);
+          if (iconEl) iconEl.classList.toggle('d-none', !checkbox.checked);
+          showToast('Network error. Please try again.', 'danger');
+        });
+    });
+  });
+})();
+</script>
+{% endblock %}

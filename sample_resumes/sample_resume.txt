@@ -1,0 +1,29 @@
+John Doe
+john.doe@email.com | +91 9876543210
+
+EDUCATION
+B.Tech in Computer Science and Engineering
+Indian Institute of Technology, Delhi
+Expected Graduation: 2026 | CGPA: 8.5
+
+TECHNICAL SKILLS
+Programming: Python, Java, JavaScript, C++
+Databases: SQL, MongoDB, MySQL
+AI/ML: Machine Learning, Deep Learning, TensorFlow, NLP, Pandas, NumPy
+Web Development: HTML, CSS, React, Django, REST API
+Cloud: AWS, Docker
+Tools: Git, Linux
+
+PROJECTS
+- Developed a Machine Learning based sentiment analysis system using Python and NLP
+- Built a full stack e-commerce web application using Django, React, and MongoDB
+- Created a data visualization dashboard using Power BI and SQL
+
+INTERNSHIPS
+- Software Engineering Intern at TechCorp (Summer 2025)
+  Worked on Python backend services and REST API development
+
+CERTIFICATIONS
+- AWS Cloud Practitioner
+- Machine Learning Specialization - Coursera
+- Python for Data Science - NPTEL

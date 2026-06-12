@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Job Match{% endblock %}
+{% block content %}
+<h2>Job Match: {{ career.role_name }}</h2>
+<div class="card shadow-sm mt-3 p-4">
+<div class="progress mb-4" style="height:30px"><div class="progress-bar bg-info" style="width:{{ match_data.match_score }}%">{{ match_data.match_score }}%</div></div>
+<p><strong>Matched:</strong> {% for s in match_data.matched_skills %}<span class="badge bg-success">{{ s }}</span> {% empty %}None{% endfor %}</p>
+<p><strong>Missing:</strong> {% for s in match_data.missing_skills %}<span class="badge bg-danger">{{ s }}</span> {% empty %}None{% endfor %}</p>
+</div>
+<a href="{% url 'careers:skill_gap' %}" class="btn btn-primary mt-3">Skill Gap Analysis</a>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Careers{% endblock %}
+{% block content %}
+<h2>Career Recommendations</h2>
+<div class="row g-4 mt-2">{% for rec in recommendations %}
+<div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-body">
+<h5>{{ rec.career_role.role_name }} <span class="badge bg-primary">#{{ rec.rank }}</span></h5>
+<div class="progress mb-3"><div class="progress-bar" style="width:{{ rec.match_percentage }}%">{{ rec.match_percentage }}%</div></div>
+<p><strong>Matched:</strong> {{ rec.matched_skills|default:"None" }}</p>
+<p><strong>Missing:</strong> {{ rec.missing_skills|default:"None" }}</p>
+<a href="{% url 'careers:select' rec.career_role.pk %}" class="btn btn-primary w-100">Select Career</a>
+</div></div></div>{% empty %}
+<div class="alert alert-info">Upload a resume first. <a href="{% url 'resumes:upload' %}">Upload</a></div>{% endfor %}
+</div>{% endblock %}

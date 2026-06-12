@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Roadmap{% endblock %}
+{% block content %}
+<h2>Career Roadmap: {{ career.role_name }}</h2>
+<div class="roadmap-timeline mt-4">{% for stage in stages %}
+<div class="card shadow-sm mb-3 roadmap-stage"><div class="card-body">
+<div class="d-flex justify-content-between"><h5>Stage {{ stage.stage_number }}: {{ stage.skill }}</h5><span class="badge bg-info">{{ stage.duration }}</span></div>
+<p><strong>Project:</strong> {{ stage.project }}</p>
+<p><strong>Certification:</strong> {{ stage.certification }}</p>
+</div></div>{% if not forloop.last %}<div class="roadmap-connector text-center"><i class="bi bi-arrow-down fs-3 text-primary"></i></div>{% endif %}
+{% empty %}<div class="alert alert-info">Select a career to view roadmap.</div>{% endfor %}
+</div>
+<a href="{% url 'tracker:view' %}" class="btn btn-primary">Track Progress</a>{% endblock %}

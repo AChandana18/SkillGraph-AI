@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Skill Gap{% endblock %}
+{% block content %}
+<h2>Skill Gap: {{ career.role_name }}</h2>
+<div class="card shadow-sm mt-3"><div class="card-body">
+<p>Match Score: <strong>{{ gap.job_match_score }}%</strong> <a href="{% url 'careers:skill_gap_report' %}" class="btn btn-sm btn-danger">PDF</a></p>
+<div class="row g-3">
+<div class="col-md-4"><div class="card border-danger"><div class="card-header bg-danger text-white">High</div><div class="card-body">{% for s in gap.high_priority %}<span class="badge bg-danger">{{ s }}</span> {% empty %}None{% endfor %}</div></div></div>
+<div class="col-md-4"><div class="card border-warning"><div class="card-header bg-warning">Medium</div><div class="card-body">{% for s in gap.medium_priority %}<span class="badge bg-warning text-dark">{{ s }}</span> {% empty %}None{% endfor %}</div></div></div>
+<div class="col-md-4"><div class="card border-secondary"><div class="card-header bg-secondary text-white">Low</div><div class="card-body">{% for s in gap.low_priority %}<span class="badge bg-secondary">{{ s }}</span> {% empty %}None{% endfor %}</div></div></div>
+</div></div></div>
+<a href="{% url 'roadmap:view' %}" class="btn btn-primary mt-3">View Roadmap</a>{% endblock %}

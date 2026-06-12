@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — SkillGraph AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    {% if not resume %}
+    <a href="{% url 'resumes:upload' %}" class="btn btn-primary">
+        <i class="bi bi-file-earmark-arrow-up"></i> Upload Resume
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Student Profile -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-person-badge"></i> Student Profile
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Branch:</strong> {{ profile.get_branch_display }}</p>
+                <p><strong>Year:</strong> {{ profile.year_of_study }}</p>
+                <p><strong>CGPA:</strong> {{ profile.cgpa }}</p>
+                <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Info -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-file-earmark-text"></i> Resume Information
+            </div>
+            <div class="card-body">
+                {% if resume %}
+                <p><strong>File:</strong> {{ resume.filename }}</p>
+                <p><strong>Uploaded:</strong> {{ resume.uploaded_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Name:</strong> {{ resume.candidate_name|default:"—" }}</p>
+                <p><strong>Email:</strong> {{ resume.email|default:"—" }}</p>
+                <a href="{% url 'resumes:detail' resume.pk %}" class="btn btn-sm btn-outline-success">View Details</a>
+                {% else %}
+                <p class="text-muted">No resume uploaded yet.</p>
+                <a href="{% url 'resumes:upload' %}" class="btn btn-sm btn-success">Upload Now</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected Career -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-briefcase"></i> Selected Career
+            </div>
+            <div class="card-body">
+                {% if selected_career %}
+                <h5>{{ selected_career.role_name }}</h5>
+                <p class="text-muted small">{{ selected_career.description|truncatewords:20 }}</p>
+                {% if job_match %}
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-info" style="width: {{ job_match.match_score }}%">
+                        {{ job_match.match_score }}% Match
+                    </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">Select a career from recommendations.</p>
+                <a href="{% url 'careers:recommendations' %}" class="btn btn-sm btn-info text-white">View Careers</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Extracted Skills -->
+{% if skills %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><i class="bi bi-tools"></i> Extracted Skills</div>
+    <div class="card-body">
+        {% for skill in skills %}
+        <span class="badge bg-primary me-1 mb-1">{{ skill }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Top 3 Recommendations -->
+{% if recommendations %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-star"></i> Top 3 Career Recommendations</span>
+        <a href="{% url 'careers:recommendations' %}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for rec in recommendations %}
+            <div class="col-md-4">
+                <div class="card border h-100 {% if selected_career == rec.career_role %}border-primary{% endif %}">
+                    <div class="card-body">
+                        <h6>{{ rec.career_role.role_name }}</h6>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar" style="width: {{ rec.match_percentage }}%">{{ rec.match_percentage }}%</div>
+                        </div>
+                        <small class="text-muted">Matched: {{ rec.matched_skills|truncatewords:8 }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Career Match Scores</div>
+            <div class="card-body"><canvas id="careerChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Learning Progress</div>
+            <div class="card-body"><canvas id="progressChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Skill Completion</div>
+            <div class="card-body"><canvas id="skillChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Summary -->
+{% if progress_summary %}
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-header bg-gradient bg-primary text-white py-3">
+        <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i> Learning Progress Dashboard</h5>
+    </div>
+    <div class="card-body p-4 bg-white rounded-bottom-3">
+        {% if progress_summary.all_completed %}
+        <div class="text-center py-4">
+            <div class="display-3 text-success mb-3"><i class="bi bi-trophy-fill"></i></div>
+            <h3 class="text-success fw-bold">Congratulations! You have completed your roadmap.</h3>
+            <div class="fs-4 mt-2 mb-3">Progress: <strong>100%</strong></div>
+            <div class="font-monospace text-muted mt-2 fs-5">{{ progress_summary.text_progress_bar }}</div>
+            <div class="mt-4">
+                <a href="{% url 'tracker:view' %}" class="btn btn-primary px-4 shadow-sm">
+                    <i class="bi bi-arrow-repeat me-2"></i> Review Learning Tracker
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <!-- Six-stat grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-4 fw-bold text-success">{{ progress_summary.completed_count }}/{{ progress_summary.total_stages }}</div>
+                    <div class="small text-muted mt-1">Completed Skills</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-4 fw-bold text-danger">{{ progress_summary.remaining_skills|length }}</div>
+                    <div class="small text-muted mt-1">Remaining Skills</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-4 fw-bold text-primary">{{ progress_summary.completion_percentage }}%</div>
+                    <div class="small text-muted mt-1">Overall Progress</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-6 fw-bold text-info" style="word-break:break-word;">{{ currently_learning|default:"—" }}</div>
+                    <div class="small text-muted mt-1">Currently Learning</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-4 fw-bold text-warning">{{ current_skill_progress }}%</div>
+                    <div class="small text-muted mt-1">Skill Progress</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-3 bg-light rounded-3 text-center h-100">
+                    <div class="fs-6 fw-bold text-warning" style="word-break:break-word;">{{ progress_summary.next_skill|default:"—" }}</div>
+                    <div class="small text-muted mt-1">Next Skill</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text + visual progress bar -->
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small text-muted fw-semibold text-uppercase">Overall Roadmap Progress</span>
+                <span class="fw-bold text-primary">{{ progress_summary.completion_percentage }}%</span>
+            </div>
+            <div class="progress rounded-pill mb-1" style="height:18px">
+                <div class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+                     style="width:{{ progress_summary.completion_percentage }}%"></div>
+            </div>
+            <div class="font-monospace text-muted" style="font-size:.8rem;">{{ progress_summary.text_progress_bar }}</div>
+        </div>
+
+        {% if latest_completed_skill %}
+        <div class="alert alert-success py-2 px-3 small d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-check-circle-fill"></i>
+            Latest completed skill: <strong class="ms-1">{{ latest_completed_skill }}</strong>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'tracker:view' %}" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-pencil-square me-2"></i> Open Learning Tracker
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Skill Gap -->
+{% if gap_report and gap_priorities %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-exclamation-triangle"></i> Skill Gap Analysis</span>
+        <a href="{% url 'careers:skill_gap_report' %}" class="btn btn-sm btn-outline-danger">Download PDF</a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6 class="text-danger">High Priority</h6>
+                {% for s in gap_priorities.high %}
+                <span class="badge bg-danger me-1 mb-1">{{ s }}</span>
+                {% empty %}<span class="text-muted">None</span>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <h6 class="text-warning">Medium Priority</h6>
+                {% for s in gap_priorities.medium %}
+                <span class="badge bg-warning text-dark me-1 mb-1">{{ s }}</span>
+                {% empty %}<span class="text-muted">None</span>{% endfor %}
+            </div>
+            <div class="col-md-4">
+                <h6 class="text-secondary">Low Priority</h6>
+                {% for s in gap_priorities.low %}
+                <span class="badge bg-secondary me-1 mb-1">{{ s }}</span>
+                {% empty %}<span class="text-muted">None</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Career Roadmap -->
+{% if roadmap_stages %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-signpost-split"></i> Career Roadmap</span>
+        <a href="{% url 'roadmap:view' %}" class="btn btn-sm btn-outline-primary">View Full Roadmap</a>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for stage in roadmap_stages %}
+            <div class="col-md-4">
+                <div class="card border-primary h-100">
+                    <div class="card-body">
+                        <h6>Stage {{ stage.stage_number }}: {{ stage.skill }}</h6>
+                        <p class="small mb-1"><strong>Project:</strong> {{ stage.project }}</p>
+                        <p class="small mb-1"><strong>Cert:</strong> {{ stage.certification }}</p>
+                        <span class="badge bg-info">{{ stage.duration }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const chartData = {{ chart_data|safe }};
+
+if (chartData.career_labels.length) {
+    new Chart(document.getElementById('careerChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.career_labels,
+            datasets: [{
+                label: 'Match %',
+                data: chartData.career_scores,
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc'],
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+}
+
+if (chartData.completed_skills_count !== undefined) {
+    // Learning Progress: Completed, Remaining, Overall %, Current Skill %
+    new Chart(document.getElementById('progressChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Completed', 'Remaining', 'Overall %', 'Skill %'],
+            datasets: [{
+                label: 'Progress Metrics',
+                data: [
+                    chartData.completed_skills_count,
+                    chartData.remaining_skills_count,
+                    chartData.learning_progress_percent,
+                    chartData.current_skill_progress || 0,
+                ],
+                backgroundColor: ['#1cc88a', '#e74a3b', '#4e73df', '#f6c23e'],
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Skill Completion Doughnut
+    new Chart(document.getElementById('skillChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Remaining'],
+            datasets: [{
+                data: [chartData.completed_skills_count, chartData.remaining_skills_count],
+                backgroundColor: ['#1cc88a', '#858796'],
+                hoverOffset: 6,
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { position: 'bottom' },
+                title: { display: true, text: 'Skill Completion' }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Resume Details — SkillGraph AI{% endblock %}
+{% block content %}
+<h2><i class="bi bi-file-earmark-text"></i> Resume Details</h2>
+<div class="row mt-4 g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Personal Details</div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ resume.candidate_name|default:"—" }}</p>
+                <p><strong>Email:</strong> {{ resume.email|default:"—" }}</p>
+                <p><strong>Phone:</strong> {{ resume.phone|default:"—" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">Academic Details</div>
+            <div class="card-body">
+                <p><strong>Degree:</strong> {{ resume.degree|default:"—" }}</p>
+                <p><strong>College:</strong> {{ resume.college|default:"—" }}</p>
+                <p><strong>Graduation Year:</strong> {{ resume.graduation_year|default:"—" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header">Extracted Skills ({{ skill_count }})</div>
+            <div class="card-body">
+                {% for skill in skills %}
+                <span class="badge bg-primary me-1 mb-1 fs-6">{{ skill.skill_name }}</span>
+                {% empty %}
+                <p class="text-muted">No skills extracted.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% if resume.projects %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Projects</div>
+            <div class="card-body"><pre class="mb-0">{{ resume.projects }}</pre></div>
+        </div>
+    </div>
+    {% endif %}
+    {% if resume.internships %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Internships</div>
+            <div class="card-body"><pre class="mb-0">{{ resume.internships }}</pre></div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+<div class="mt-3">
+    <a href="{% url 'careers:recommendations' %}" class="btn btn-primary">View Career Recommendations</a>
+    <a href="{% url 'resumes:upload' %}" class="btn btn-outline-secondary">Upload New Resume</a>
+</div>
+{% endblock %}

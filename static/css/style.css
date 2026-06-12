@@ -1,0 +1,14 @@
+:root{--primary:#4e73df;--success:#1cc88a}
+body{min-height:100vh;display:flex;flex-direction:column;background:#f8f9fc}
+main{flex:1}
+.hero-section{background:linear-gradient(135deg,#4e73df,#224abe);min-height:70vh;display:flex;align-items:center}
+.feature-icon{width:70px;height:70px;display:flex;align-items:center;justify-content:center}
+.auth-container{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.auth-container .card{max-width:480px;width:100%}
+.auth-container input,.auth-container select{width:100%;padding:.5rem;border:1px solid #ced4da;border-radius:.375rem}
+.roadmap-stage{border-left:4px solid var(--primary)}
+.roadmap-connector{margin:-8px 0}
+.card-header{font-weight:600}
+.badge{font-size:.85em}
+.progress-bar{background-color:var(--primary)}
+.navbar-brand{font-size:1.2rem}
